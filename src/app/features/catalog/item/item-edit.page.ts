@@ -171,8 +171,9 @@ export class ItemEditPage {
     { n: 3, label: 'Media', hint: 'Product photos' },
     { n: 4, label: 'Variants', hint: 'Options & combinations' },
     { n: 5, label: 'Content', hint: 'Tags, SEO & FAQs', requiresSave: true },
+    { n: 6, label: 'Stock', hint: 'Batches & warehouses', requiresSave: true },
   ];
-  readonly lastStep = 5;
+  readonly lastStep = 6;
 
   /** Step 1 required fields — must be valid before advancing. */
   detailsValid(): boolean {

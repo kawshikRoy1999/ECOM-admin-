@@ -1,0 +1,34 @@
+# This is an example configuration file
+# To learn more, see the full config.yaml reference: https://docs.continue.dev/reference
+
+name: Example Config
+version: 1.0.0
+schema: v1
+
+# Define which models can be used
+# https://docs.continue.dev/customization/models
+models:
+  - name: Nemotron Super
+    provider: openai
+    model: nvidia/llama-3.3-nemotron-super-49b-v1
+    apiKey: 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
+    apiBase: https://integrate.api.nvidia.com/v1
+    roles:
+      - chat
+      - edit
+      - apply
+      - autocomplete
+
+  - name: qwen2.5-coder 7b
+    provider: ollama
+    model: qwen2.5-coder:7b
+    roles:
+      - apply
+      - autocomplete
+      - chat
+      - edit
+
+  - name: Claude 4 Sonnet
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    apiKey: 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

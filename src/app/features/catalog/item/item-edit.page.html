@@ -608,6 +608,24 @@
         }
       }
 
+      <!-- STEP 6 · STOCK (batch stock per variant, warehouse & bin) -->
+      @if (step() === 6) {
+        @if (itemId()) {
+          <div class="animate-fadeIn">
+            <app-item-content mode="stock" [itemId]="itemId()" [isSerialized]="form.controls.isSerialized.value" />
+          </div>
+        } @else {
+          <div class="fluent-card p-8 text-center animate-fadeIn">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+            </div>
+            <p class="text-[13.5px] font-bold text-slate-700">Save the item to see its stock</p>
+            <p class="text-[12px] text-slate-400 mt-1 max-w-sm mx-auto">Batch stock and warehouse levels are shown per variant once the item exists.</p>
+            <button type="button" (click)="save()" [disabled]="saving() || loading()" class="btn-primary h-9 px-5 text-[12.5px] font-semibold rounded-xl mt-4 disabled:opacity-60">{{ saving() ? 'Saving…' : 'Save Item' }}</button>
+          </div>
+        }
+      }
+
       <!-- STEP 3 · MEDIA -->
       @if (step() === 3) {
         <!-- Media -->

@@ -1,0 +1,222 @@
+{
+  "period": { "from": "2026-11-24", "to": "2026-12-03" },
+  "source": "Git history and file changes in D:/Angular/ECOM admin, D:/RMS/RMS_API, D:/RMS/RMS_next_js, D:/RMS/App-Specs",
+  "projects": [
+    {
+      "project": "ECOM",
+      "repo": "ECOM admin (Angular)",
+      "modules": [
+        {
+          "module": "Catalog - Item / Variant",
+          "tasks": [
+            {
+              "date": "2026-11-29",
+              "task": "Show the ERP document (Doc No · Line · Date) for repository records",
+              "details": "Added lineNo to RepoItem and repoDocLabel() helper; label shown in Repo Quick Sync list and Variant Edit linked record",
+              "status": "Done (not committed)"
+            },
+            {
+              "date": "2026-11-29",
+              "task": "Price validation before linking a repository batch",
+              "details": "ERP may send price 0; linking now asks for a price first, with help text that the price is used as MRP, selling price and cost",
+              "status": "Done (not committed)"
+            },
+            {
+              "date": "2026-11-30",
+              "task": "Redesign Variant Edit screen",
+              "details": "Full-screen modal, two-column layout: ERP tax details, options and variant fields on the left; batch pricing table (Warehouse, Batch Code, MRP, Discount, Price, Cost, Qty) on the right; removed top-level MRP/Discount",
+              "status": "Done (not committed)"
+            }
+          ]
+        },
+        {
+          "module": "Backend - Item Repository (.NET API + DB)",
+          "tasks": [
+            {
+              "date": "2026-11-29",
+              "task": "Item repository line number and optional batch price",
+              "details": "DB scripts 2026-11-29_ItemRepositoryLineNo.sql and 2026-11-29_RepositoryBatchOptionalPrice.sql; ItemService (ProductManagement API) updated",
+              "status": "Done"
+            },
+            {
+              "date": "2026-11-29",
+              "task": "Gateway (EcomShopAPI) lenient number parsing",
+              "details": "LenientNullableDecimalConverter and LenientNullableIntConverter; ProductManagementController and RequestReel updated",
+              "status": "Done"
+            }
+          ]
+        },
+        {
+          "module": "Shared UI - Modal",
+          "tasks": [
+            {
+              "date": "2026-11-30",
+              "task": "Add full-screen option to the shared modal component",
+              "status": "Done (not committed)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "RMS",
+      "repo": "RMS_API (.NET), RMS_next_js (Next.js), App-Specs",
+      "modules": [
+        {
+          "module": "Batch Production (Prepared Items)",
+          "tasks": [
+            {
+              "date": "2026-11-24",
+              "task": "Spec and approval",
+              "details": "App-Specs feature folder: README, use cases 01-04, data model, API contract, UI/UX, test cases, developer guide",
+              "status": "Done"
+            },
+            {
+              "date": "2026-11-24",
+              "task": "Database",
+              "details": "RecipeOutput and ProductionOutput tables, StockItem.IsBatchOutput, fn_GetItemUnitCost / fn_GetItemCostSource / fn_IsStockItemUsed, batch output procedures (list, detail, save, status, delete, suggestion), Sp_GetRecipeOutputs, Sp_GetProductionOutputs, recipe and production procedures updated",
+              "status": "Done (scripts to be run on dev)"
+            },
+            {
+              "date": "2026-11-25",
+              "task": "Change D15: optional locations, simpler dialog",
+              "status": "Done"
+            },
+            {
+              "date": "2026-11-26",
+              "task": "API and UI",
+              "details": "ReelService methods and 6 Prepared Item endpoints; UI list, dialog, status, confirms; Recipe Outputs section and batch cost card; Production new / view / PDF / list outputs; menu, permission and rename scripts",
+              "status": "Done"
+            }
+          ]
+        },
+        {
+          "module": "Sale Items",
+          "tasks": [
+            {
+              "date": "2026-11-25",
+              "task": "Spec, approval, sizes (Q8) and price migration to sizes",
+              "details": "Use cases 01-07; SaleItemSize / SaleItemSizeLine tables, fn_SaleItems, fn_SaleItemSizes, vw_SellableItem",
+              "status": "Done"
+            },
+            {
+              "date": "2026-11-26",
+              "task": "Database, API and UI",
+              "details": "Sp_GetSaleItems, Sp_GetSaleItemDetail, Sp_SaveSaleItem, Sp_GetSaleItemCandidates, Sp_RemoveSaleItem, KeepSelling on recipe / batch output saves; five endpoints; Sale Items page, edit dialog with cost card, CSV export, add-item picker, remove, permissions",
+              "status": "Done (scripts to be run on dev, test cases deferred)"
+            }
+          ]
+        },
+        {
+          "module": "Add-on Groups",
+          "tasks": [
+            {
+              "date": "2026-11-25",
+              "task": "Spec and approval; D11 raw / semi-finished items as add-ons",
+              "status": "Done"
+            },
+            {
+              "date": "2026-11-26",
+              "task": "Database, API and UI",
+              "details": "AddOnGroup, AddOnGroupOption, AddOnGroupItem tables; list, detail, candidates, save, status, delete procedures; six endpoints; list page, status switch, delete, CSV, dialog with option table and price override; Sale Items dialog line",
+              "status": "Done (scripts to be run, test cases deferred)"
+            }
+          ]
+        },
+        {
+          "module": "POS Configuration",
+          "tasks": [
+            {
+              "date": "2026-11-26",
+              "task": "Sidebar menu reorder (D9)",
+              "details": "menu_reorder_CENTRAL.sql and menu_reorder_check_TENANT.sql; tax settings procedures committed (Sp_GetTaxSettings, Sp_SaveTaxSetting, Sp_SetDefaultTaxSetting, Sp_SetTaxSettingStatus)",
+              "status": "Done (run on central pending)"
+            }
+          ]
+        },
+        {
+          "module": "Dashboard / Purchase Order (committed 2026-11-26)",
+          "tasks": [
+            {
+              "date": "2026-11-26",
+              "task": "Dashboard and PO email procedures committed",
+              "details": "Sp_GetDashboardAttention / Period / Purchases / Sales / Stock, Sp_GetPoEmailDefaults, Sp_SavePoEmailLog, NotificationService",
+              "status": "Committed (work started before 24 Nov)"
+            }
+          ]
+        },
+        {
+          "module": "Single-Domain Login",
+          "tasks": [
+            {
+              "date": "2026-12-01",
+              "task": "Phase 1 - spec, database and API",
+              "details": "Architecture, decisions Q1-Q9, spec and test cases; CentralDB 12_SingleDomainLogin.sql, UserDirectoryOutbox table, procedures and trigger, Sp_SaveUser DupEmail; UserDirectorySync / Worker, RecaptchaVerifier, AuthController (lookup, login, forgot, my restaurants)",
+              "status": "Done (SQL run on dev pending)"
+            },
+            {
+              "date": "2026-12-01",
+              "task": "Phase 1 - UI",
+              "details": "3-step sign-in with reset dialog, switch restaurant, Super Admin resync users",
+              "status": "Done"
+            },
+            {
+              "date": "2026-12-02",
+              "task": "Phase 2",
+              "details": "Welcome email with /r/<code> link, support hand-off toast, /r/[code] page, old-host redirect (proxy.ts), Sign-in channel report",
+              "status": "Done (test cases deferred)"
+            },
+            {
+              "date": "2026-12-02",
+              "task": "Phase 3",
+              "details": "13_SingleDomainLogin_Phase3.sql, token-only tenant middleware, removed old endpoints, onboarding without host, email-only sign-in, /reset-password redirect",
+              "status": "Partially done (SQL run, tests and release gate pending)"
+            },
+            {
+              "date": "2026-12-02",
+              "task": "Current restaurant in the header (use case 09)",
+              "status": "Done"
+            },
+            {
+              "date": "2026-12-03",
+              "task": "Plan and task list updates",
+              "status": "Done"
+            }
+          ]
+        },
+        {
+          "module": "Super Admin - Company Onboarding",
+          "tasks": [
+            {
+              "date": "2026-12-02",
+              "task": "Onboarding updated for single-domain login",
+              "details": "Company step, onboarding result and company list show the restaurant link; resync result and sign-in report dialogs; short name generated and hidden",
+              "status": "Done"
+            },
+            {
+              "date": "2026-12-03",
+              "task": "Spec update (README, UI/UX, tester test cases)",
+              "status": "Done"
+            }
+          ]
+        },
+        {
+          "module": "User Management",
+          "tasks": [
+            {
+              "date": "2026-12-01",
+              "task": "Duplicate email check on user save",
+              "details": "Sp_SaveUser DupEmail, AddEditUser message, UsersController / UserService",
+              "status": "Done"
+            },
+            {
+              "date": "2026-12-03",
+              "task": "Spec: add or edit user (user-list/02-add-or-edit-user.md)",
+              "status": "Done"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

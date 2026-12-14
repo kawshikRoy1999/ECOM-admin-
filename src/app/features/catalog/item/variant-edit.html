@@ -1,132 +1,157 @@
-<app-modal [title]="itemVariantId() ? 'Edit Variant' : 'New Variant'" widthClass="max-w-4xl" (close)="close.emit()">
+<app-modal [title]="itemVariantId() ? 'Edit Variant' : 'New Variant'" [fullscreen]="true" (close)="close.emit()">
   @if (loading()) {
     <p class="py-10 text-center text-[13px] text-slate-400">Loading variant…</p>
   } @else if (model(); as m) {
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-4">
 
       @if (linkedRecord(); as rec) {
         <div class="flex items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-[12.5px]">
           <p class="min-w-0 text-indigo-900">
             Linking to ERP record <span class="font-mono font-semibold">{{ rec.itemCode }}</span>
             <span class="text-indigo-700">· {{ rec.itemName }}@if (rec.variantName) { · {{ rec.variantName }} }</span>.
+            @if (docLabel(rec); as doc) {
+              <span class="block text-[11.5px] text-indigo-700">ERP document: {{ doc }}</span>
+            }
+            @if (rec.barcode) {
+              <span class="block text-[11.5px] text-indigo-700">Barcode <span class="font-mono">{{ rec.barcode }}</span> is set on this variant, so later ERP lines go to it automatically.</span>
+            }
             Choose the option values, check the batches, then save.
           </p>
           <button type="button" (click)="unlinkRepo()" class="shrink-0 text-[12px] font-semibold text-indigo-600 hover:underline">Don't link</button>
         </div>
-        <app-repo-item-tax
-          [gstCode]="rec.gstGroupCode"
-          [hsnCode]="rec.hsnSacCode"
-          [itemTaxId]="itemTaxId()"
-          [itemHsn]="itemHsn()"
-          [(change)]="taxChange"
-        />
       }
 
-      <!-- Variant Option Selectors (only for new variants) -->
-      @if (isNew() && variantOptions().length) {
-        <div class="flex items-end gap-3 flex-wrap rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
-          @for (opt of variantOptions(); track opt.variantOptionId) {
-            <div class="flex flex-col gap-1">
-              <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{{ opt.optionName }}</label>
-              <select
-                [ngModel]="opt.selectedValueId"
-                (ngModelChange)="onOptionValueChange(opt.variantOptionId, $event)"
-                class="h-8 min-w-[130px] rounded-lg border border-slate-200 px-2 text-[12.5px] bg-slate-50/50">
-                <option [value]="0">Select {{ opt.optionName }}</option>
-                @for (val of opt.values; track val.optionValueId) {
-                  <option [value]="val.optionValueId">{{ val.optionValueName }}</option>
-                }
-              </select>
+      <!-- Wide screens: details on the left, batch pricing (the main work area) on the right. -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start">
+
+        <!-- Left: ERP tax details, options, variant fields -->
+        <div class="flex min-w-0 flex-col gap-3">
+          @if (linkedRecord(); as rec) {
+            <app-repo-item-tax
+              [gstCode]="rec.gstGroupCode"
+              [hsnCode]="rec.hsnSacCode"
+              [itemTaxId]="itemTaxId()"
+              [itemHsn]="itemHsn()"
+              [(change)]="taxChange"
+            />
+          }
+
+          <!-- Variant Option Selectors (only for new variants) -->
+          @if (isNew() && variantOptions().length) {
+            <div class="flex items-end gap-3 flex-wrap rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
+              @for (opt of variantOptions(); track opt.variantOptionId) {
+                <div class="flex flex-col gap-1">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{{ opt.optionName }}</label>
+                  <select
+                    [ngModel]="opt.selectedValueId"
+                    (ngModelChange)="onOptionValueChange(opt.variantOptionId, $event)"
+                    class="h-8 min-w-[130px] rounded-lg border border-slate-200 px-2 text-[12.5px] bg-slate-50/50">
+                    <option [value]="0">Select {{ opt.optionName }}</option>
+                    @for (val of opt.values; track val.optionValueId) {
+                      <option [value]="val.optionValueId">{{ val.optionValueName }}</option>
+                    }
+                  </select>
+                </div>
+              }
             </div>
           }
-        </div>
-      }
 
-      <!-- Core fields -->
-      <div class="grid grid-cols-1 sm:grid-cols-6 gap-x-3 gap-y-2.5">
-        <div class="flex flex-col gap-1 sm:col-span-2">
-          <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Variant Name <span class="text-red-500">*</span></label>
-          <input [ngModel]="m.itemVariantName" (ngModelChange)="patch('itemVariantName', $event)" (keyup)="onVariantNameKeyup()"
-            class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+          <!-- Core fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-x-3 gap-y-2.5">
+            <div class="flex flex-col gap-1 sm:col-span-6">
+              <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Variant Name <span class="text-red-500">*</span></label>
+              <input [ngModel]="m.itemVariantName" (ngModelChange)="patch('itemVariantName', $event)" (keyup)="onVariantNameKeyup()"
+                class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+            </div>
+            <div class="flex flex-col gap-1 sm:col-span-3">
+              <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">SKU</label>
+              <input [ngModel]="m.sku" readonly title="Auto-generated" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-100 text-slate-500 font-mono cursor-not-allowed" />
+            </div>
+            <div class="flex flex-col gap-1 relative sm:col-span-3">
+              <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Barcode</label>
+              <div class="relative">
+                <input [ngModel]="m.barcode" (ngModelChange)="patch('barcode', $event)" class="h-8 w-full rounded-lg border border-slate-200 pl-2.5 pr-20 text-[12.5px] bg-slate-50/50 font-mono" />
+                <button type="button" (click)="generateRandomBarcode()" class="absolute right-1 top-1 h-6 px-2.5 text-[10px] font-bold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">
+                  Generate
+                </button>
+              </div>
+            </div>
+            @if (m.skuBarcodeImage) {
+              <div class="sm:col-span-6 flex justify-center bg-slate-50/50 rounded-xl border border-slate-100 py-2">
+                <img [src]="m.skuBarcodeImage" alt="barcode" class="h-14" />
+              </div>
+            }
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Return Days</label>
+              <input type="number" min="0" (keydown)="onlyDigits($event)" [ngModel]="m.returnDays" (ngModelChange)="patch('returnDays', $event)" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+            </div>
+            <div class="flex flex-col gap-1 sm:col-span-4">
+              <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Return Info</label>
+              <input [ngModel]="m.returnInfo" (ngModelChange)="patch('returnInfo', $event)" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+            </div>
+            <!-- Top-level MRP / Discount removed: per-batch pricing is set in the Variant Pricing table. -->
+          </div>
         </div>
-        <div class="flex flex-col gap-1 sm:col-span-2">
-          <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">SKU</label>
-          <input [ngModel]="m.sku" readonly title="Auto-generated" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-100 text-slate-500 font-mono cursor-not-allowed" />
-        </div>
-        <div class="flex flex-col gap-1 relative sm:col-span-2">
-          <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Barcode</label>
-          <div class="relative">
-            <input [ngModel]="m.barcode" (ngModelChange)="patch('barcode', $event)" class="h-9 w-full rounded-xl border border-slate-200 pl-3 pr-20 text-[13px] bg-slate-50/50 font-mono" />
-            <button type="button" (click)="generateRandomBarcode()" class="absolute right-1 top-1 h-6 px-2.5 text-[10px] font-bold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">
-              Generate
+
+        <!-- Right: batch pricing -->
+        <div class="min-w-0 rounded-xl border border-slate-200 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="text-[12px] font-bold text-slate-700 uppercase tracking-wider">Variant Pricing</p>
+              <p class="text-[11px] text-slate-400">One row per batch: where it's stored, its price and quantity.</p>
+            </div>
+            <button (click)="addPricing()" class="btn-primary h-8 px-3 text-[12px] font-semibold rounded-lg gap-1">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              Add Row
             </button>
           </div>
-        </div>
-        @if (m.skuBarcodeImage) {
-          <div class="sm:col-span-6 flex justify-center bg-slate-50/50 rounded-xl border border-slate-100 py-2">
-            <img [src]="m.skuBarcodeImage" alt="barcode" class="h-14" />
-          </div>
-        }
-        <div class="flex flex-col gap-1 sm:col-span-2">
-          <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Return Days</label>
-          <input type="number" min="0" (keydown)="onlyDigits($event)" [ngModel]="m.returnDays" (ngModelChange)="patch('returnDays', $event)" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
-        </div>
-        <div class="flex flex-col gap-1 sm:col-span-4">
-          <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Return Info</label>
-          <input [ngModel]="m.returnInfo" (ngModelChange)="patch('returnInfo', $event)" class="h-8 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
-        </div>
-        <!-- Top-level MRP / Discount removed: per-batch pricing is set in the Variant Pricing table below. -->
-      </div>
-
-      <!-- Pricing rows -->
-      <div class="border-t border-slate-100 pt-2.5">
-        <div class="flex items-center justify-between mb-1.5">
-          <p class="text-[12px] font-bold text-slate-700 uppercase tracking-wider">Variant Pricing</p>
-          <button (click)="addPricing()" class="btn-primary h-8 px-3 text-[12px] font-semibold rounded-lg gap-1">
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-            Add Row
-          </button>
-        </div>
-        <div class="relative overflow-x-auto">
-          <table class="w-full min-w-[640px] table-fixed text-[12.5px]">
-            <thead class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-              <tr>
-                <th class="w-[19%] px-1 py-1 text-left">Warehouse <span class="text-red-500">*</span></th>
-                <th class="w-[16%] px-1 py-1 text-left">Batch Code <span class="text-red-500">*</span></th>
-                <th class="w-[11%] px-1 py-1 text-left">MRP <span class="text-red-500">*</span></th>
-                <th class="w-[11%] px-1 py-1 text-left">Discount <span class="text-red-500">*</span></th>
-                <th class="w-[11%] px-1 py-1 text-left">Price <span class="text-red-500">*</span></th>
-                <th class="w-[11%] px-1 py-1 text-left">Cost <span class="text-red-500">*</span></th>
-                <th class="w-[10%] px-1 py-1 text-left">Qty <span class="text-red-500">*</span></th>
-                <th class="w-9"></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of m.pricing; track $index) {
+          <div class="relative overflow-x-auto">
+            <table class="w-full min-w-[640px] table-fixed text-[12.5px]">
+              <thead class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                 <tr>
-                  <td class="px-1 py-1">
-                    <select [ngModel]="p.wareHouseId" (ngModelChange)="updatePricing($index,'wareHouseId',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-1.5 text-[12.5px] bg-slate-50/50">
-                      <option [ngValue]="null">-- Select --</option>
-                      @for (st of stores(); track st.storeId) {
-                        <option [ngValue]="st.storeId">{{ st.storeName }}</option>
-                      }
-                    </select>
-                  </td>
-                  <td class="px-1 py-1"><input [ngModel]="p.batchCode" (ngModelChange)="updatePricing($index,'batchCode',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50 font-mono" /></td>
-                  <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.mrp" (ngModelChange)="updatePricing($index,'mrp',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
-                  <td class="px-1 py-1"><input type="number" min="0" max="100" [ngModel]="p.discount" (ngModelChange)="updatePricing($index,'discount',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
-                  <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.price" (ngModelChange)="updatePricing($index,'price',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
-                  <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.cost" (ngModelChange)="updatePricing($index,'cost',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
-                  <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.physicalQty" (ngModelChange)="updatePricing($index,'physicalQty',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
-                  <td class="px-1 py-1">
-                    <button (click)="removePricing($index)" [disabled]="m.pricing.length <= 1" class="flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30" title="Remove row">
-                      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                  </td>
+                  <th class="w-[19%] px-1 py-1 text-left">Warehouse <span class="text-red-500">*</span></th>
+                  <th class="w-[16%] px-1 py-1 text-left">Batch Code <span class="text-red-500">*</span></th>
+                  <th class="w-[11%] px-1 py-1 text-left">MRP <span class="text-red-500">*</span></th>
+                  <th class="w-[11%] px-1 py-1 text-left">Discount <span class="text-red-500">*</span></th>
+                  <th class="w-[11%] px-1 py-1 text-left">Price <span class="text-red-500">*</span></th>
+                  <th class="w-[11%] px-1 py-1 text-left">Cost <span class="text-red-500">*</span></th>
+                  <th class="w-[10%] px-1 py-1 text-left">Qty <span class="text-red-500">*</span></th>
+                  <th class="w-9"></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (p of m.pricing; track $index) {
+                  <tr>
+                    <td class="px-1 py-1">
+                      <select [ngModel]="p.wareHouseId" (ngModelChange)="updatePricing($index,'wareHouseId',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-1.5 text-[12.5px] bg-slate-50/50">
+                        <option [ngValue]="null">-- Select --</option>
+                        @for (st of stores(); track st.storeId) {
+                          <option [ngValue]="st.storeId">{{ st.storeName }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td class="px-1 py-1">
+                      <!-- ERP rows: Doc No~Line No identifies the document line, so it stays as sent. -->
+                      <input [ngModel]="p.batchCode" (ngModelChange)="updatePricing($index,'batchCode',$event)"
+                        [readonly]="!!p.fromRepo" [class.text-slate-500]="!!p.fromRepo"
+                        [title]="p.fromRepo ? 'Batch code from the ERP document line (Doc No~Line No)' : ''"
+                        class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50 font-mono" />
+                    </td>
+                    <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.mrp" (ngModelChange)="updatePricing($index,'mrp',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
+                    <td class="px-1 py-1"><input type="number" min="0" max="100" [ngModel]="p.discount" (ngModelChange)="updatePricing($index,'discount',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
+                    <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.price" (ngModelChange)="updatePricing($index,'price',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
+                    <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.cost" (ngModelChange)="updatePricing($index,'cost',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
+                    <td class="px-1 py-1"><input type="number" min="0" [ngModel]="p.physicalQty" (ngModelChange)="updatePricing($index,'physicalQty',$event)" class="h-8 w-full rounded-lg border border-slate-200 px-2 bg-slate-50/50" /></td>
+                    <td class="px-1 py-1">
+                      <button (click)="removePricing($index)" [disabled]="m.pricing.length <= 1" class="flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30" title="Remove row">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

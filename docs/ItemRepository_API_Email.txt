@@ -1,0 +1,88 @@
+Subject: Item Repository API: endpoint, authentication and request format
+
+Hi team,
+
+Here are the details for sending item and stock data to our system.
+
+ENDPOINT
+--------
+POST https://ecommapigateway.gobiens.com/Gateway/ProductManagement/AddItemRepository
+
+HEADERS
+-------
+Content-Type: application/json
+X-Api-Key: <API key, shared separately>
+
+The API key identifies your company, so please don't send a Company ID in the body.
+A missing or wrong key returns: 401 {"message":"Unauthorized"}
+
+REQUEST BODY (one call per document line)
+-----------------------------------------
+{
+  "Doc No": "DOC00228",
+  "Line No": 1,
+  "Item_Code": "SKPR-0003",
+  "Variant_Name": "MIVI Speaker Black",
+  "Design_Code": "MV/SPKR003",
+  "Design_Name": "Color: Black, Size: Small",
+  "GST Group Code": "GST 18",
+  "HSN/SAC Code": "85182200",
+  "DATE": "17-11-2026",
+  "Barcode": "769851236",
+  "Quantity": 100
+}
+
+FIELDS
+------
+Doc No          text           Required      ERP document number
+Line No         whole number   Required      Line within the document (0 is allowed).
+                                             Doc No + Line No must be unique: together they
+                                             identify the stock receipt line
+Item_Code       text (50)      Required      Item number
+Variant_Name    text (255)     Required      Item description; also used as the item name
+Item_Name       text           Optional      If not sent, Variant_Name is used
+Design_Code     text (50)      Optional      Design code
+Design_Name     text (50)      Optional      Colour / size description
+GST Group Code  text (50)      Optional      e.g. GST 18
+HSN/SAC Code    text (50)      Optional      HSN or SAC code
+DATE            date           Optional      dd-MM-yyyy, dd/MM/yyyy, dd-MM-yy or yyyy-MM-dd
+Barcode         text (50)      Required      The product's (variant's) barcode
+Quantity        whole number   Required      Units received on this line; must be greater than 0
+Price           number         Optional      If not sent, the price is maintained on our side
+
+PLEASE NOTE
+-----------
+- Field names must be spelled exactly as shown, including the spaces and the "/" in "HSN/SAC Code".
+- Each call is one document line and creates one stock batch, named Doc No + "~" + Line No
+  (for example DOC00231~1). Doc No + "~" + Line No must be 50 characters or fewer.
+- The product is identified by its Barcode. If no product has that barcode yet, the stock is
+  kept on hold until the product is set up on our side; it is then added automatically.
+- Sending the same Doc No + Line No again is safe: it is ignored and the response says it was
+  already received. So a call that timed out can simply be sent again.
+- Returns (0 or negative quantities) are not supported yet and are rejected.
+- An empty value ("") is treated as "not sent". A text value where a number is expected
+  (e.g. "Quantity": "abc") is rejected with HTTP 400.
+
+RESPONSE
+--------
+{
+  "status": true,
+  "message": "Batch DOC00231~1 received: 300 units.",
+  "data": { "repoId": 1042 }
+}
+
+Possible messages when status is true:
+  "Batch DOC00231~1 received: 300 units."
+  "Batch DOC00231~1 was already received; ignored."
+  "No variant has barcode 8905678123456; batch DOC00231~1 held until the variant is set up."
+
+- status: false means nothing was saved, and "message" explains why (for example, a missing
+  Line No, an invalid DATE or a Quantity of 0). Missing or invalid fields return HTTP 400.
+
+We also accept a "Batches" list ([{ "Barcode", "Quantity", "Price" }]) for several barcodes on
+the same document line. The single-line format above is the recommended one.
+
+Please let us know once you've run a test call, and we'll confirm it on our side.
+
+Regards,
+<Your name>

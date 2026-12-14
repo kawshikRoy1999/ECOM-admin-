@@ -1,0 +1,15 @@
+# This is an example configuration file
+# To learn more, see the full config.yaml reference: https://docs.continue.dev/reference
+
+name: Example Config
+version: 1.0.0
+schema: v1
+
+# Define which models can be used
+# https://docs.continue.dev/customization/models
+models:
+  - name: Nemotron
+    provider: openai
+    model: nvidia/nemotron-3-super-120b-a12b
+    apiBase: https://integrate.api.nvidia.com/v1
+    apiKey: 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

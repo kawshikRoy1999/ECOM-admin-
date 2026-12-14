@@ -185,6 +185,8 @@ export interface VariantPricing {
   /** Opening/physical quantity of the batch. */
   physicalQty?: number | null;
   batchId?: number | null;
+  /** Row came from an ERP document line: its batch code "DocNo~LineNo" must not be edited. */
+  fromRepo?: boolean;
 }
 
 /** A store/warehouse option (GetStores). */
@@ -226,11 +228,30 @@ export interface RepoItem {
   /** Latest ERP document number / date that touched this record. */
   docNo: string;
   docDate: string;
+  /** Line of that ERP document (null when the ERP didn't send one). */
+  lineNo: number | null;
+  /** The variant barcode the ERP sends; the variant created from this record gets it. */
+  barcode: string;
+  /** Held (not yet live) batches on this record, and their total quantity. */
+  heldBatches: number;
+  heldQty: number;
+}
+
+/** "GRN-000123 · Line 2 · 2026-11-13" for a repository record ('' when it has no document info). */
+export function repoDocLabel(r: Pick<RepoItem, 'docNo' | 'lineNo' | 'docDate'> | null | undefined): string {
+  if (!r) return '';
+  const parts: string[] = [];
+  if (r.docNo) parts.push(r.docNo);
+  if (r.lineNo !== null && r.lineNo !== undefined) parts.push(`Line ${r.lineNo}`);
+  if (r.docDate) parts.push(r.docDate);
+  return parts.join(' · ');
 }
 
 /** A batch row from syncing a repository item (GetRepositoryBatchByRepoId). */
 export interface RepositoryBatch {
   barcode: string;
+  /** Held batch code "DocNo~LineNo" (older held rows used the barcode as the batch code). */
+  batchCode: string;
   price: number;
   quantity: number;
 }

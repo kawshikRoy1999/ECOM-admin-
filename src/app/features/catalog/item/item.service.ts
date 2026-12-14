@@ -1093,6 +1093,10 @@ export class ItemService {
               hsnSacCode: s('hsn_Sac_Code'),
               docNo: s('doc_No'),
               docDate: s('doc_Date').slice(0, 10),
+              lineNo: s('line_No') === '' ? null : Number(s('line_No')),
+              barcode: s('barcode'),
+              heldBatches: Number(s('heldBatches') || 0),
+              heldQty: Number(s('heldQty') || 0),
             };
           }),
         ),
@@ -1109,7 +1113,8 @@ export class ItemService {
       .pipe(
         map((res) =>
           (res?.data ?? []).map((b: Record<string, unknown>) => ({
-            barcode: String(b['barcode'] ?? b['Barcode'] ?? ''),
+            barcode: String(b['barcode'] ?? b['Barcode'] ?? '').trim(),
+            batchCode: String(b['batchCode'] ?? b['BatchCode'] ?? b['barcode'] ?? b['Barcode'] ?? '').trim(),
             price: Number(b['price'] ?? b['Price'] ?? 0),
             quantity: Number(b['quantity'] ?? b['Quantity'] ?? 0),
           })),
@@ -1129,6 +1134,8 @@ export class ItemService {
     repoId: number;
     variantName: string;
     returnDays: number;
+    /** The ERP barcode: the new variant carries it, so later pushes find the variant by barcode. */
+    barcode: string;
     rows: { batchCode: string; price: number; quantity: number; wareHouseId: number }[];
   }): Observable<string> {
     const today = new Date().toISOString().slice(0, 10);
@@ -1141,6 +1148,7 @@ export class ItemService {
           itemVariantId: 0,
           itemVariantName: req.variantName,
           sku,
+          barcode: req.barcode || blank.barcode,
           returnDays: req.returnDays,
           variantOptionValueIds: '',
           repoId: req.repoId,

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Modal } from '../../../shared/ui/modal/modal';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ItemService } from './item.service';
-import { RepoTaxChange, VariantEdit, VariantPricing, StoreOption } from './item.models';
+import { RepoTaxChange, VariantEdit, VariantPricing, StoreOption, repoDocLabel } from './item.models';
 import { RepoPick } from './repo-quick-sync';
 import { RepoItemTax } from './repo-item-tax';
 
@@ -46,6 +46,8 @@ export class VariantEditModal implements OnInit {
   readonly saved = output<RepoTaxChange | null>();
   /** Item tax/HSN update chosen in the "Item tax details" panel. */
   readonly taxChange = signal<RepoTaxChange | null>(null);
+  /** "Doc No · Line N · date" for the linked ERP record. */
+  readonly docLabel = repoDocLabel;
 
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -291,6 +293,8 @@ export class VariantEditModal implements OnInit {
     this.model.set({
       ...m,
       itemVariantName: record.itemName,
+      // The variant takes the ERP barcode, so later ERP lines find it by barcode.
+      barcode: record.barcode || m.barcode,
       repoId: record.id,
       pricing: batches.length
         ? batches.map((b) => ({
@@ -301,10 +305,11 @@ export class VariantEditModal implements OnInit {
             cost: b.price,
             startDate: this.today(),
             endDate: this.today(),
-            batchCode: b.barcode,
+            batchCode: b.batchCode,
             wareHouseId: store,
             physicalQty: b.quantity,
             batchId: null,
+            fromRepo: true,
           }))
         : [this.blankPricing()],
     });
@@ -352,6 +357,10 @@ export class VariantEditModal implements OnInit {
       if (p.price === null || (p.price as unknown) === '') return this.fail('Price is required.');
       if (p.cost === null || (p.cost as unknown) === '') return this.fail('Actual Cost Per Item is required.');
       if (!Number(p.physicalQty)) return this.fail('Quantity is required.');
+      // ERP batches can arrive without a price (held at 0); set one before linking.
+      if (m.repoId && !(Number(p.mrp) > 0 && Number(p.price) > 0)) {
+        return this.fail(`Enter MRP and price for batch "${batch}". The ERP didn't send a price.`);
+      }
     }
 
     this.saving.set(true);

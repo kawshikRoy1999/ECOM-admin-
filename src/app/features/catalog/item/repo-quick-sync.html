@@ -1,63 +1,134 @@
-<app-modal title="Sync with Repository" widthClass="max-w-2xl" (close)="close.emit()">
+<!-- The record list closes with the ✕ in the header; the footer only appears on the review step. -->
+<app-modal title="Sync with Repository" [fullscreen]="true" [showFooter]="step() === 'confirm'" (close)="close.emit()">
   @if (step() === 'pick') {
-    <div class="flex flex-col gap-3">
-      <p class="text-[12.5px] text-slate-500">
-        @if (createDirectly()) {
-          This item's category has no variant options, so the item gets one variant.
-          Pick the ERP record to create it from; its waiting stock moves onto the new variant.
-        } @else {
-          Pick the ERP record for the new variant. Its name and batches are filled in for you;
-          you then choose the option values and save.
+    <!-- Fills the popup body so the table below gets the remaining height and scrolls by itself. -->
+    <div class="flex h-full min-h-0 flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p class="max-w-3xl text-[12.5px] text-slate-500">
+          @if (createDirectly()) {
+            This item's category has no variant options, so the item gets one variant.
+            Pick the ERP record to create it from; its waiting stock moves onto the new variant.
+          } @else {
+            Pick the ERP record for the new variant. Its name and batches are filled in for you;
+            you then choose the option values and save.
+          }
+        </p>
+        @if (!searching() && records().length) {
+          <span class="text-[12px] text-slate-400">{{ records().length }} unlinked record{{ records().length === 1 ? '' : 's' }}</span>
         }
-      </p>
+      </div>
 
-      <input
-        id="repo-quick-search"
-        [ngModel]="query()"
-        (ngModelChange)="onQueryChange($event)"
-        (keyup.enter)="search()"
-        placeholder="Search by item code, name, design, variant, HSN or doc no…"
-        class="h-8 w-full rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+      <div class="flex items-center gap-2">
+        <input
+          id="repo-quick-search"
+          [ngModel]="query()"
+          (ngModelChange)="onQueryChange($event)"
+          (keyup.enter)="search()"
+          placeholder="Search by item code, barcode, name, design, variant, HSN or doc no…"
+          class="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 text-[12.5px] bg-slate-50/50" />
+        <!-- Reloads the list (and held stock) with the current search, to pick up new ERP pushes. -->
+        <button type="button" (click)="search()" [disabled]="searching()" title="Reload records from the ERP feed"
+          class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60">
+          <svg class="h-3.5 w-3.5" [class.animate-spin]="searching()" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          {{ searching() ? 'Refreshing…' : 'Refresh' }}
+        </button>
+      </div>
 
       @if (searching()) {
         <p class="py-6 text-center text-[13px] text-slate-400">Loading…</p>
       } @else if (records().length) {
-        <div class="overflow-x-auto max-h-[50vh]">
-          <table class="min-w-full text-[12.5px]">
-            <thead class="sticky top-0 bg-white text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+        <!-- The table box is the scroll area (both directions): the header row stays fixed at its top. -->
+        <div class="min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200">
+          <table class="w-full min-w-[980px] text-[12.5px]">
+            <thead class="sticky top-0 z-10 bg-slate-50 text-[10.5px] uppercase tracking-wider text-slate-500 font-bold shadow-[0_1px_0_0_rgb(226_232_240)]">
               <tr>
-                <th class="px-2 py-1.5 text-left">Item Code</th>
-                <th class="px-2 py-1.5 text-left">Item Name</th>
-                <th class="px-2 py-1.5 text-left">Design</th>
-                <th class="px-2 py-1.5 text-left">Variant</th>
-                <th class="px-2 py-1.5 text-left">GST</th>
-                <th class="px-2 py-1.5 text-left">HSN/SAC</th>
-                <th class="px-2 py-1.5"></th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">Item Code</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">Barcode</th>
+                <th class="px-2.5 py-2 text-left">Variant</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">Design Code</th>
+                <th class="px-2.5 py-2 text-left">Design Name</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">GST</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">HSN/SAC</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">Held stock</th>
+                <th class="px-2.5 py-2 text-left whitespace-nowrap">Last received</th>
+                <!-- Pinned to the right edge so Select stays reachable while scrolling sideways. -->
+                <th class="sticky right-0 z-20 bg-slate-50 px-2.5 py-2 shadow-[-1px_0_0_0_rgb(226_232_240)]"></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-slate-100">
               @for (r of records(); track r.id) {
-                <tr class="border-b border-slate-50 hover:bg-slate-50/50">
-                  <td class="px-2 py-2 font-mono">{{ r.itemCode }}</td>
-                  <td class="px-2 py-2">
-                    {{ r.itemName }}
-                    @if (r.docNo || r.docDate) {
-                      <span class="block text-[11px] text-slate-400">
-                        {{ r.docNo || 'No doc no.' }}@if (r.docDate) { · {{ r.docDate }} }
-                      </span>
+                @let open = expandedId() === r.id;
+                <tr class="group align-top hover:bg-slate-50/60" [class.bg-indigo-50/40]="open">
+                  <td class="px-2.5 py-1.5 font-mono font-semibold text-slate-800 whitespace-nowrap">{{ r.itemCode || '—' }}</td>
+                  <td class="px-2.5 py-1.5 font-mono text-slate-700 whitespace-nowrap">{{ r.barcode || '—' }}</td>
+                  <td class="px-2.5 py-1.5 font-medium text-slate-800 min-w-[150px]">{{ r.variantName || '—' }}</td>
+                  <td class="px-2.5 py-1.5 font-mono text-slate-600 whitespace-nowrap">{{ r.designCode || '—' }}</td>
+                  <td class="px-2.5 py-1.5 text-slate-600 min-w-[140px]">{{ r.designName || '—' }}</td>
+                  <td class="px-2.5 py-1.5 text-slate-700 whitespace-nowrap">{{ r.gstGroupCode || '—' }}</td>
+                  <td class="px-2.5 py-1.5 font-mono text-slate-700 whitespace-nowrap">{{ r.hsnSacCode || '—' }}</td>
+                  <td class="px-2.5 py-1.5 whitespace-nowrap">
+                    @if (r.heldBatches > 0) {
+                      <button type="button" (click)="toggleHeld(r)" [attr.aria-expanded]="open"
+                        class="inline-flex items-center gap-1 rounded-md px-1 py-0.5 -mx-1 text-indigo-700 hover:bg-indigo-50"
+                        [title]="open ? 'Hide held batches' : 'Show held batches'">
+                        <svg class="h-3.5 w-3.5 transition-transform" [class.rotate-90]="open" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        <span class="font-semibold tabular-nums">{{ r.heldBatches }}</span> batch{{ r.heldBatches === 1 ? '' : 'es' }}
+                        <span class="text-slate-500">· <span class="tabular-nums">{{ r.heldQty | number }}</span> units</span>
+                      </button>
+                    } @else {
+                      <span class="text-slate-400">None</span>
                     }
                   </td>
-                  <td class="px-2 py-2 text-slate-500">{{ r.designName || r.designCode || '—' }}</td>
-                  <td class="px-2 py-2 text-slate-500">{{ r.variantName || '—' }}</td>
-                  <td class="px-2 py-2 whitespace-nowrap text-slate-600">{{ r.gstGroupCode || '—' }}</td>
-                  <td class="px-2 py-2 font-mono text-slate-600">{{ r.hsnSacCode || '—' }}</td>
-                  <td class="px-2 py-2 text-right">
+                  <td class="px-2.5 py-1.5 text-slate-600 whitespace-nowrap">
+                    @if (docLabel(r); as doc) { <span class="font-mono text-[12px]">{{ doc }}</span> } @else { — }
+                  </td>
+                  <td class="sticky right-0 px-2 py-1 text-right shadow-[-1px_0_0_0_rgb(226_232_240)]"
+                    [class]="open ? 'bg-indigo-50' : 'bg-white group-hover:bg-slate-50'">
                     <button type="button" (click)="pick(r)" [disabled]="loadingBatches()"
-                      class="h-7 px-3 text-[11.5px] font-semibold rounded-lg border border-indigo-200 text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 transition-colors">
+                      class="h-7 px-3 text-[12px] font-semibold rounded-lg border border-indigo-200 text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 transition-colors">
                       Select
                     </button>
                   </td>
                 </tr>
+                @if (open) {
+                  <tr class="bg-slate-50/60">
+                    <td colspan="10" class="px-3 py-3">
+                      @if (loadingHeldId() === r.id) {
+                        <p class="text-[12.5px] text-slate-400">Loading held batches…</p>
+                      } @else {
+                        @let held = heldByRecord()[r.id] ?? [];
+                        <p class="mb-2 text-[11.5px] text-slate-500">
+                          Waiting for a variant with barcode <span class="font-mono text-slate-700">{{ r.barcode || '—' }}</span>.
+                          Each ERP document line is its own batch.
+                        </p>
+                        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white max-w-3xl">
+                          <table class="w-full text-[12.5px]">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                              <tr>
+                                <th class="px-3 py-1.5 text-left">Batch code (Doc No~Line)</th>
+                                <th class="px-3 py-1.5 text-right">Quantity</th>
+                                <th class="px-3 py-1.5 text-right">Price</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                              @for (b of held; track b.batchCode) {
+                                <tr>
+                                  <td class="px-3 py-1.5 font-mono text-slate-800">{{ b.batchCode }}</td>
+                                  <td class="px-3 py-1.5 text-right tabular-nums">{{ b.quantity | number }}</td>
+                                  <td class="px-3 py-1.5 text-right tabular-nums text-slate-500">{{ b.price ? (b.price | number:'1.2-2') : 'Not set' }}</td>
+                                </tr>
+                              } @empty {
+                                <tr><td colspan="3" class="px-3 py-3 text-center text-slate-400">No held batches.</td></tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                }
               }
             </tbody>
           </table>
@@ -77,6 +148,14 @@
           <span class="font-mono">{{ r?.itemCode }}</span> · {{ r?.itemName }}
           @if (r?.variantName) { <span class="text-slate-500">· {{ r?.variantName }}</span> }
         </p>
+        @if (docLabel(r); as doc) {
+          <p class="mt-0.5 text-[11.5px] text-slate-500">ERP document: {{ doc }}</p>
+        }
+        @if (r?.barcode) {
+          <p class="mt-0.5 text-[11.5px] text-slate-500">
+            Barcode <span class="font-mono text-slate-700">{{ r?.barcode }}</span>: the new variant gets it, so later ERP lines go to it automatically.
+          </p>
+        }
       </div>
 
       <app-repo-item-tax
@@ -112,7 +191,7 @@
         @if (!hadHeldBatches()) {
           <p class="rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-700">
             This record has no stock waiting yet. Enter the first batch's code and price; quantity can stay 0.
-            Later ERP pushes will add stock to it.
+            Each later ERP line arrives as its own batch (Doc No~Line No).
           </p>
         }
         <div class="overflow-x-auto rounded-lg border border-slate-200">
@@ -128,7 +207,10 @@
               @for (row of rows(); track $index; let i = $index) {
                 <tr class="border-t border-slate-100">
                   <td class="px-2.5 py-1.5">
+                    <!-- ERP batch codes (Doc No~Line No) identify the document line; editing them would break duplicate detection. -->
                     <input [id]="'repo-quick-batch-' + i" [ngModel]="row.batchCode" (ngModelChange)="patchRow(i, 'batchCode', $event)"
+                      [readonly]="hadHeldBatches()" [class.bg-slate-50]="hadHeldBatches()" [class.text-slate-500]="hadHeldBatches()"
+                      [title]="hadHeldBatches() ? 'Batch code from the ERP document line (Doc No~Line No)' : ''"
                       class="h-7.5 w-full min-w-[140px] rounded-md border border-slate-200 px-2 font-mono text-[12px]" />
                   </td>
                   <td class="px-2.5 py-1.5 text-right">
@@ -144,7 +226,7 @@
             </tbody>
           </table>
         </div>
-        <p class="text-[11.5px] text-slate-400">The price is used as MRP, selling price and cost, as with every repository batch.</p>
+        <p class="text-[11.5px] text-slate-400">The price is used as MRP, selling price and cost, as with every repository batch. A price of 0 means the ERP didn't send one; enter it before linking.</p>
       </div>
     </div>
   }
@@ -155,9 +237,6 @@
       <button type="button" (click)="create()" [disabled]="creating()" class="btn-primary h-8 px-4 text-[12.5px] font-semibold rounded-lg disabled:opacity-60">
         {{ creating() ? 'Creating…' : 'Create variant & link' }}
       </button>
-    } @else {
-      <span></span>
-      <button type="button" (click)="close.emit()" class="btn-secondary h-8 px-3.5 text-[12.5px] font-semibold rounded-lg">Close</button>
     }
   </div>
 </app-modal>

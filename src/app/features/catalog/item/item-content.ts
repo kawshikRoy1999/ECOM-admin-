@@ -24,13 +24,17 @@ export class ItemContent implements OnInit {
 
   readonly itemId = input.required<number>();
   readonly isSerialized = input<boolean>(false);
+  /**
+   * 'content': Tags / SEO / FAQ / Similar Items (wizard step 5).
+   * 'stock': only Warehouse & Stock, without sub-tabs (its own wizard step 6).
+   */
+  readonly mode = input<'content' | 'stock'>('content');
 
   readonly tabs: TabItem[] = [
     { id: 'tags', label: 'Tags' },
     { id: 'seo', label: 'SEO / Meta' },
     { id: 'faq', label: 'FAQ' },
     { id: 'similar', label: 'Similar Items' },
-    { id: 'stock', label: 'Warehouse & Stock' },
   ];
   readonly activeTab = signal('tags');
   readonly saving = signal(false);
@@ -86,11 +90,16 @@ export class ItemContent implements OnInit {
   readonly selSimVariant = signal(0);
 
   ngOnInit(): void {
+    // Load only what this mode shows.
+    if (this.mode() === 'stock') {
+      this.activeTab.set('stock');
+      this.loadStockVariants();
+      return;
+    }
     this.loadTags();
     this.loadMetas();
     this.loadFaqs();
     this.loadSimilar();
-    this.loadStockVariants();
     this.service.itemOptions().subscribe({ next: (o) => this.itemOptions.set(o) });
   }
 
@@ -231,6 +240,16 @@ export class ItemContent implements OnInit {
     } else {
       this.locationStocks.set([]);
       this.batchStock.set([]);
+    }
+  }
+
+  /** Reload the variant list and the selected variant's stock (e.g. after an ERP push). */
+  refreshStock(): void {
+    this.loadStockVariants();
+    const id = this.selectedStockVariantId();
+    if (id) {
+      this.loadBatchStock(id);
+      this.loadLocationStock(id);
     }
   }
 

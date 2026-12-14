@@ -1,5 +1,7 @@
 <div class="fluent-card p-5 flex flex-col gap-4">
-  <app-tabs [tabs]="tabs" [(active)]="activeTab" />
+  @if (mode() === 'content') {
+    <app-tabs [tabs]="tabs" [(active)]="activeTab" />
+  }
 
   <!-- TAGS -->
   @if (activeTab() === 'tags') {
@@ -127,8 +129,8 @@
     <div class="flex flex-col gap-4">
       <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between flex-wrap gap-4">
         <div>
-          <p class="text-[13px] font-bold text-slate-800">Warehouse & Stock Management</p>
-          <p class="text-[11.5px] text-slate-400">Manage location stock levels, re-order limits (ROL), and minimum order quantities (MOQ).</p>
+          <p class="text-[13px] font-bold text-slate-800">Warehouse & Stock</p>
+          <p class="text-[11.5px] text-slate-400">Stock per batch for the selected variant.</p>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[12.5px] text-slate-600 font-semibold">Variant:</span>
@@ -137,6 +139,14 @@
               <option [value]="v.id">{{ v.name }}</option>
             }
           </select>
+          <!-- Reloads variants and the selected variant's stock, e.g. after an ERP push. -->
+          <button type="button" (click)="refreshStock()" [disabled]="loadingBatchStock()" title="Reload stock"
+            class="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-[12.5px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60">
+            <svg class="h-3.5 w-3.5" [class.animate-spin]="loadingBatchStock()" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            {{ loadingBatchStock() ? 'Refreshing…' : 'Refresh' }}
+          </button>
         </div>
       </div>
 

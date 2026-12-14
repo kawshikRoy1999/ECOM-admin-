@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Modal } from '../../../shared/ui/modal/modal';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ItemService } from './item.service';
-import { RepoItem, RepoTaxChange, RepositoryBatch, StoreOption } from './item.models';
+import { RepoItem, RepoTaxChange, RepositoryBatch, StoreOption, repoDocLabel } from './item.models';
 import { RepoItemTax } from './repo-item-tax';
 
 /** A picked repository record plus its held batches, handed to the variant editor. */
@@ -53,6 +53,8 @@ export class RepoQuickSync implements OnInit, OnDestroy {
   readonly picked = output<RepoPick>();
 
   readonly step = signal<'pick' | 'confirm'>('pick');
+  /** "Doc No · Line N · date" for a record. */
+  readonly docLabel = repoDocLabel;
 
   // Step 1: pick a record
   readonly query = signal('');
@@ -60,6 +62,32 @@ export class RepoQuickSync implements OnInit, OnDestroy {
   readonly records = signal<RepoItem[]>([]);
   readonly loadingBatches = signal(false);
   private timer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Record whose held batches are listed under its row (one at a time), and the loaded lists. */
+  readonly expandedId = signal<number | null>(null);
+  readonly heldByRecord = signal<Record<number, RepositoryBatch[] | undefined>>({});
+  readonly loadingHeldId = signal<number | null>(null);
+
+  /** Show or hide a record's held batches; loads them the first time. */
+  toggleHeld(record: RepoItem): void {
+    if (this.expandedId() === record.id) {
+      this.expandedId.set(null);
+      return;
+    }
+    this.expandedId.set(record.id);
+    if (this.heldByRecord()[record.id]) return;
+    this.loadingHeldId.set(record.id);
+    this.service.getRepositoryBatch(record.id).subscribe({
+      next: (batches) => {
+        this.heldByRecord.update((m) => ({ ...m, [record.id]: batches }));
+        this.loadingHeldId.set(null);
+      },
+      error: () => {
+        this.loadingHeldId.set(null);
+        this.toast.error('Could not load the held batches for this record.');
+      },
+    });
+  }
 
   // Step 2: review and create
   readonly chosen = signal<RepoItem | null>(null);
@@ -98,6 +126,9 @@ export class RepoQuickSync implements OnInit, OnDestroy {
 
   search(): void {
     this.searching.set(true);
+    // Held stock changes as the ERP pushes; reload lists after a new search.
+    this.heldByRecord.set({});
+    this.expandedId.set(null);
     this.service.searchRepository(this.query().trim()).subscribe({
       next: (items) => {
         this.records.set(items);
@@ -125,7 +156,7 @@ export class RepoQuickSync implements OnInit, OnDestroy {
         this.hadHeldBatches.set(batches.length > 0);
         this.rows.set(
           batches.length
-            ? batches.map((b) => ({ batchCode: b.barcode, price: b.price, quantity: b.quantity }))
+            ? batches.map((b) => ({ batchCode: b.batchCode, price: b.price, quantity: b.quantity }))
             : [{ batchCode: '', price: null, quantity: 0 }],
         );
         this.step.set('confirm');
@@ -159,8 +190,9 @@ export class RepoQuickSync implements OnInit, OnDestroy {
       if (!code) return this.toast.error('Every batch needs a batch code.');
       if (seen.has(code.toLowerCase())) return this.toast.error(`Batch code "${code}" is listed twice.`);
       seen.add(code.toLowerCase());
-      if (r.price === null || (r.price as unknown) === '' || Number(r.price) < 0) {
-        return this.toast.error(`Enter a price for batch "${code}".`);
+      // The ERP may send no price (it arrives as 0), so a price has to be set here before linking.
+      if (r.price === null || (r.price as unknown) === '' || !(Number(r.price) > 0)) {
+        return this.toast.error(`Enter a price for batch "${code}". The ERP didn't send one.`);
       }
       if (Number(r.quantity) < 0) return this.toast.error(`Quantity for batch "${code}" can't be negative.`);
     }
@@ -172,6 +204,7 @@ export class RepoQuickSync implements OnInit, OnDestroy {
         repoId: record.id,
         variantName: name,
         returnDays: Number(this.itemReturnDays()) || 0,
+        barcode: record.barcode,
         rows: this.rows().map((r) => ({
           batchCode: r.batchCode.trim(),
           price: Number(r.price),
