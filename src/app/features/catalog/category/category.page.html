@@ -5,7 +5,7 @@
     <h1 class="page-title">Categories & Brands</h1>
   </div>
 
-  <!-- Studio Workspace (Two Columns) -->
+  <!-- Category and brand workspace -->
   <div class="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 items-stretch">
     
     <!-- LEFT PANEL: Navigator -->
@@ -757,25 +757,26 @@
       <!-- DEFAULT EMPTY STATE -->
       @else {
         <div class="flex-1 flex flex-col items-center justify-center text-center p-8 animate-fadeIn">
-          <div class="h-28 w-28 bg-slate-50 border border-slate-150/40 rounded-full flex items-center justify-center text-slate-350 shadow-2xs mb-4">
+          <div class="h-20 w-20 bg-slate-50 border border-slate-150/40 rounded-2xl flex items-center justify-center text-slate-350 shadow-2xs mb-4">
             @if (activeTab() === 'categories') {
-              <svg class="h-14 w-14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.004 9.004 0 00-12 0M12 9a3 3 0 100-6 3 3 0 000 6zm3 10.72a9.004 9.004 0 00-6 0m6 0H9" />
+              <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5H10l2 2.5h6.5A2.5 2.5 0 0121 10v7.5a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-10z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 13h9" />
               </svg>
             } @else {
-              <svg class="h-14 w-14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.5 1.5 0 002.122 0l4.318-4.318a1.5 1.5 0 000-2.122L11.16 3.659A2.25 2.25 0 009.568 3z" />
               </svg>
             }
           </div>
           
           <h3 class="text-[15px] font-bold text-slate-700">
-            {{ activeTab() === 'categories' ? 'Categories Studio' : 'Brands Studio' }}
+            {{ activeTab() === 'categories' ? 'Category details' : 'Brand details' }}
           </h3>
           <p class="text-[12.5px] text-slate-450 max-w-xs mt-1.5 leading-normal">
             {{ activeTab() === 'categories' 
-                ? 'Select a category, sub-category, or sub-sub-category from the tree on the left to configure details and options.' 
-                : 'Select a product brand from the list on the left to edit notes, logos, and promotional banners.' }}
+                ? 'Select a category from the list to view or update its details.'
+                : 'Select a brand from the list to view or update its details.' }}
           </p>
           
           <button

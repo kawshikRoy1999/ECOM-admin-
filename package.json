@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:shopadmin": "ng build --configuration production,shopadmin",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

@@ -2,8 +2,8 @@
 
   <!-- ── Page Header ─────────────────────────────────────────────────────────── -->
   <div class="flex flex-col gap-0.5 shrink-0">
-    <h1 class="page-title">Welcome back, {{ name() }}</h1>
-    <p class="page-subtitle">Here's what's happening with your store today.</p>
+    <h1 class="page-title">Store overview</h1>
+    <p class="page-subtitle">Sales, orders, and fulfillment for the selected period.</p>
   </div>
 
   <!-- ── Filter Bar ──────────────────────────────────────────────────────────── -->
@@ -387,7 +387,7 @@
       <div class="fluent-card p-4 flex flex-col gap-3" style="height:280px">
         <div class="flex items-center justify-between shrink-0">
           <div>
-            <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">This Week's Orders</h3>
+            <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Orders by day</h3>
             <p class="text-[10px] text-slate-400 font-medium">Daily volume</p>
           </div>
           <span class="text-[10px] font-bold text-brand-600 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full">
@@ -490,9 +490,9 @@
           }
         </div>
 
-        <!-- SLA Scorecard -->
+        <!-- Fulfillment performance -->
         <div class="fluent-card p-4 flex flex-col gap-3 flex-1">
-          <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">Fulfillment SLA Scorecard</h3>
+          <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">Fulfillment performance</h3>
           <div class="flex flex-col gap-2.5">
             @for (item of slaItems(); track item.label) {
               <div class="flex items-center gap-2">

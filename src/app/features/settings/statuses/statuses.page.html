@@ -207,12 +207,8 @@
             @for (p of orderSteps(); track p.companyOrderProcessId) {
               <div (click)="openEditStep(p)" class="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-slate-50/30 transition-all duration-300 group cursor-pointer" [class.opacity-60]="!p.isActive">
                 <div class="flex items-center gap-3.5 min-w-0">
-                  <div class="h-9 w-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-xs border border-slate-200 bg-slate-50 transition-transform duration-300 group-hover:scale-105">
-                    @if (p.imageUrl) {
-                      <img [src]="p.imageUrl" alt="" class="h-full w-full object-cover" onerror="this.style.display='none'" />
-                    } @else {
-                      <svg class="h-4.5 w-4.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
-                    }
+                  <div class="h-9 w-9 rounded-full flex items-center justify-center shrink-0 shadow-xs border border-slate-200 bg-slate-50 transition-transform duration-300 group-hover:scale-105">
+                    <svg class="h-4.5 w-4.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
                   </div>
                   <div class="flex flex-col gap-0.5 min-w-0">
                     <span class="text-[13.5px] font-bold text-slate-700 truncate leading-tight">{{ p.name }}</span>

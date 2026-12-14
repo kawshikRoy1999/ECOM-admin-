@@ -19,7 +19,7 @@ export class Login {
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal(false);
   readonly year = new Date().getFullYear();
-  readonly features = ['Catalogue, variants and stock', 'Orders, invoices and delivery', 'Offers, banners and storefront', 'Users, roles and permissions'];
+  readonly features = ['Catalog, variants, and stock', 'Orders, invoices, and delivery', 'Offers, banners, and storefront', 'Users, roles, and permissions'];
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required]],

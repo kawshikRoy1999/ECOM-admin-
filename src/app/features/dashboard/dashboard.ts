@@ -5,7 +5,6 @@ import {
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { AuthService }      from '../../core/auth/auth.service';
 import { DateRangePicker }  from '../../shared/ui/date-range-picker/date-range-picker';
 import { DashboardService } from './dashboard.service';
 import {
@@ -25,9 +24,7 @@ interface PeriodOption { id: DashboardPeriod; label: string; }
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements AfterViewInit, OnDestroy {
-  private readonly auth    = inject(AuthService);
   private readonly service = inject(DashboardService);
-  readonly name = this.auth.displayName;
 
   // ── Filter state ───────────────────────────────────────────────────────────
   readonly fromDate       = signal('');
@@ -274,6 +271,7 @@ export class Dashboard implements AfterViewInit, OnDestroy {
             return `rgba(0,120,212,${alpha.toFixed(2)})`;
           },
           borderRadius: 6, borderSkipped: false,
+          maxBarThickness: 28, categoryPercentage: 0.62, barPercentage: 0.9,
         }],
       },
       options: {
@@ -341,10 +339,10 @@ export class Dashboard implements AfterViewInit, OnDestroy {
     const k = this.kpis();
     if (!k) return [];
     return [
-      { label: 'Cancellation Rate', value: k.cancellationRate + '%',   note: 'vs prev period',   noteColor: 'text-rose-500'    },
-      { label: 'Avg. Delivery Days', value: k.avgDeliveryDays + ' d',  note: 'avg fulfillment',  noteColor: 'text-slate-400'   },
-      { label: 'Repeat Customers',  value: k.repeatCustomerRate + '%', note: 'loyal base',       noteColor: 'text-emerald-600' },
-      { label: 'Refund Value',      value: '₹ ' + k.refundValue.toLocaleString('en-IN'), note: 'total refunded', noteColor: 'text-amber-600' },
+      { label: 'Cancellation Rate', value: k.cancellationRate + '%',   note: 'vs. previous period',   noteColor: 'text-rose-500'    },
+      { label: 'Avg. Delivery Days', value: k.avgDeliveryDays + ' d',  note: 'average delivery time',  noteColor: 'text-slate-400'   },
+      { label: 'Repeat Customers',  value: k.repeatCustomerRate + '%', note: 'returning customers',    noteColor: 'text-emerald-600' },
+      { label: 'Refund Value',      value: '₹ ' + k.refundValue.toLocaleString('en-IN'), note: 'refunded amount',            noteColor: 'text-amber-600' },
     ];
   });
 }

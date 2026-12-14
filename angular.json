@@ -44,6 +44,20 @@
               ],
               "outputHashing": "all"
             },
+            "shopadmin": {
+              "baseHref": "/shopadmin/",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "web.config",
+                  "input": "deploy/shopadmin",
+                  "output": "/"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

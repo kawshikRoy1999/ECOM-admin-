@@ -1,9 +1,9 @@
 <div class="flex flex-col xl:flex-row h-full xl:h-[calc(100vh-80px)] sm:xl:h-[calc(100vh-90px)] xl:h-[calc(100vh-96px)] overflow-y-auto xl:overflow-hidden gap-5 pb-5 xl:pb-0">
   
-  <!-- LEFT SIDEBAR: Workspace Selector & Stats -->
+  <!-- LEFT SIDEBAR: Navigation and overview -->
   <div class="w-full xl:w-[310px] shrink-0 flex flex-col gap-4 bg-white rounded-xl border border-slate-200/80 p-4 h-auto max-h-[380px] xl:h-full xl:max-h-none overflow-hidden shadow-xs">
     <div class="flex flex-col gap-0.5 shrink-0">
-      <span class="text-[13px] font-bold text-slate-800">Storefront Design</span>
+      <span class="text-[13px] font-bold text-slate-800">Storefront</span>
       <span class="text-[11px] text-slate-500">Manage storefront template layouts and custom product groups.</span>
     </div>
 
@@ -12,7 +12,7 @@
 
     <!-- 1. Selection List -->
     <div class="flex flex-col gap-2 shrink-0">
-      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Select Workspace</span>
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">View</span>
       <div class="flex flex-row xl:flex-col overflow-x-auto xl:overflow-x-visible gap-1.5 pb-1 xl:pb-0">
         <!-- Templates List Button -->
         <button
@@ -69,19 +69,19 @@
     <!-- Divider -->
     <div class="h-[1px] bg-slate-100 w-full shrink-0 my-1"></div>
 
-    <!-- 2. Workspace Stats Summary -->
+    <!-- 2. Overview -->
     <div class="flex-1 flex flex-col gap-2 min-h-0">
-      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Workspace Stats</span>
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</span>
       
       <div class="flex-1 overflow-y-auto pr-1 flex flex-col gap-3 pb-2 text-[12.5px]">
         @if (active() === 'templates') {
           <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2.5 shadow-inner">
             <div class="flex items-center justify-between">
-              <span class="text-slate-500 font-semibold">Total Themes</span>
+              <span class="text-slate-500 font-semibold">Templates</span>
               <span class="font-bold text-slate-800">{{ templates().length }}</span>
             </div>
             <div class="flex items-center justify-between gap-3">
-              <span class="text-slate-500 font-semibold">Default Layout</span>
+              <span class="text-slate-500 font-semibold">Active layout</span>
               <span class="font-bold text-brand-600 truncate max-w-[140px] text-right" [title]="getDefaultTemplateName()">
                 {{ getDefaultTemplateName() }}
               </span>
@@ -175,7 +175,7 @@
                     <span class="absolute top-3 left-3 rounded-lg bg-brand-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm tracking-wider uppercase">Default</span>
                   }
                   <span class="absolute inset-0 flex items-center justify-center bg-slate-900/0 group-hover:bg-slate-900/40 transition-all">
-                    <span class="opacity-0 group-hover:opacity-100 rounded-lg bg-white/95 px-3 py-1.5 text-[12px] font-bold text-slate-800 shadow transition-all">Configure →</span>
+                    <span class="opacity-0 group-hover:opacity-100 rounded-lg bg-white/95 px-3 py-1.5 text-[12px] font-bold text-slate-800 shadow transition-all">Edit layout →</span>
                   </span>
                 </div>
                 <div class="flex items-center justify-between gap-2 p-3 bg-white">
